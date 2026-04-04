@@ -103,6 +103,10 @@ export default function Reminders() {
   }, [initialReminders, completedIds]);
 
   const speakReminder = (medicine: string, time: string, instruction: string) => {
+    if (speechSynthesis.speaking) {
+      speechSynthesis.cancel();
+      return;
+    }
     const msg = new SpeechSynthesisUtterance(
       `Hi, it's ${time}. Please take ${medicine} ${instruction}.`
     );
@@ -220,6 +224,7 @@ export default function Reminders() {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8"
+                          data-voice-ignore
                           onClick={() =>
                             speakReminder(r.medicine, r.time, r.instruction)
                           }

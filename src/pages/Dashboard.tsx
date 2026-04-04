@@ -91,6 +91,10 @@ export default function Dashboard() {
   }, [user]);
 
   const speakReminder = (medicine: string, time: string, instruction: string) => {
+    if (speechSynthesis.speaking) {
+      speechSynthesis.cancel();
+      return;
+    }
     const msg = new SpeechSynthesisUtterance(
       `Hi ${userName}, it's ${time}. Please take ${medicine} ${instruction}.`
     );
@@ -205,6 +209,7 @@ export default function Dashboard() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8"
+                      data-voice-ignore
                       onClick={() =>
                         speakReminder(
                           reminder.medicine,
@@ -247,15 +252,12 @@ export default function Dashboard() {
                   <div className="flex items-start justify-between">
                     <div>
                        <p className="text-sm font-semibold text-foreground">
-                        {rx.doctorName}
+                        Uploaded Prescription
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        {rx.hospitalName}
+                      <p className="text-xs text-muted-foreground font-mono mt-0.5">
+                        ID: {rx.id}
                       </p>
                     </div>
-                    <Badge variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">
-                      {rx.id}
-                    </Badge>
                   </div>
                   <div className="flex items-center gap-4 mt-3">
                     <span className="text-xs text-muted-foreground">

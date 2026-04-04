@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/AppLayout";
 import { useAuth } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/hooks/useLanguage";
+import { VoiceOverProvider } from "@/hooks/useVoiceOver";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import Auth from "./pages/Auth";
@@ -81,12 +82,14 @@ const AppContent = () => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
-      <TooltipProvider>
-        <OfflineIndicator />
-        <Toaster />
-        <Sonner />
-        <AppContent />
-      </TooltipProvider>
+      <VoiceOverProvider>
+        <TooltipProvider>
+          <OfflineIndicator />
+          <Toaster />
+          <Sonner />
+          <AppContent />
+        </TooltipProvider>
+      </VoiceOverProvider>
     </LanguageProvider>
   </QueryClientProvider>
 );

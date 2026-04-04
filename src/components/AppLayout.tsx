@@ -4,10 +4,13 @@ import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
+import { useVoiceOver } from "@/hooks/useVoiceOver";
 import { useNavigate } from "react-router-dom";
+import { Volume2, VolumeX } from "lucide-react";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
+  const { isVoiceOverEnabled, toggleVoiceOver } = useVoiceOver();
   const navigate = useNavigate();
   const firstLetter = user?.user_metadata?.username?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || "U";
 
@@ -22,6 +25,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
             <div className="flex items-center gap-2">
               <LanguageSwitcher compact />
+              <Button
+                variant={isVoiceOverEnabled ? "default" : "ghost"}
+                size="icon"
+                onClick={toggleVoiceOver}
+                data-voice-toggle
+                title={isVoiceOverEnabled ? "Disable Read Aloud" : "Enable Read Aloud"}
+              >
+                {isVoiceOverEnabled ? (
+                  <Volume2 className="h-4 w-4" />
+                ) : (
+                  <VolumeX className="h-4 w-4 text-muted-foreground" />
+                )}
+              </Button>
               <Button variant="ghost" size="icon" className="relative" onClick={() => navigate('/reminders')}>
                 <Bell className="h-4 w-4 text-muted-foreground" />
                 <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-card" />
