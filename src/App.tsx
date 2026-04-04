@@ -18,6 +18,9 @@ import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import DoctorAuth from "./pages/DoctorAuth";
 import DoctorPanel from "./pages/DoctorPanel";
+import DoctorLogin from "./pages/DoctorLogin";
+import DoctorAdminPanel from "./pages/DoctorAdminPanel";
+import AdminSearch from "./pages/AdminSearch";
 import SplashScreen from "@/components/SplashScreen";
 
 const queryClient = new QueryClient();
@@ -63,6 +66,9 @@ const AppContent = () => {
             <Route path="/auth" element={<Auth />} />
             <Route path="/doctor-auth" element={<DoctorAuth />} />
             <Route path="/doctor-panel" element={<DoctorPanel />} />
+            <Route path="/doctor-login" element={<DoctorLogin />} />
+            <Route path="/doctor-admin-panel" element={<DoctorAdminPanel />} />
+            <Route path="/admin-search" element={<AdminSearch />} />
             <Route path="/*" element={<ProtectedRoutes />} />
           </Routes>
           <PWAInstallPrompt />
