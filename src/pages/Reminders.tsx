@@ -172,31 +172,28 @@ export default function Reminders() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 sm:p-4 rounded-xl border transition-colors ${
-                    r.status === "done"
+                  className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 sm:p-4 rounded-xl border transition-colors ${r.status === "done"
                       ? "bg-success/5 border-success/20 opacity-60"
                       : "hover:bg-accent/30"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
-                        r.status === "done"
+                      className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${r.status === "done"
                           ? "bg-success/10"
                           : r.status === "upcoming"
-                          ? "gradient-primary"
-                          : "bg-muted"
-                      }`}
+                            ? "gradient-primary"
+                            : "bg-muted"
+                        }`}
                     >
                       {r.status === "done" ? (
                         <Check className="h-5 w-5 text-success" />
                       ) : (
                         <Bell
-                          className={`h-4 w-4 ${
-                            r.status === "upcoming"
+                          className={`h-4 w-4 ${r.status === "upcoming"
                               ? "text-primary-foreground"
                               : "text-muted-foreground"
-                          }`}
+                            }`}
                         />
                       )}
                     </div>
@@ -212,9 +209,8 @@ export default function Reminders() {
                   <div className="flex items-center gap-2">
                     <Badge
                       variant={r.status === "upcoming" ? "default" : "secondary"}
-                      className={`text-[10px] ${
-                        r.status === "done" ? "bg-success text-success-foreground" : ""
-                      }`}
+                      className={`text-[10px] ${r.status === "done" ? "bg-success text-success-foreground" : ""
+                        }`}
                     >
                       {r.status === "done" ? t("rem.taken") : r.status === "upcoming" ? t("common.upcoming") : t("common.pending")}
                     </Badge>
