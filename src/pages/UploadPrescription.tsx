@@ -84,8 +84,69 @@ export default function UploadPrescription() {
         throw new Error(data.error);
       }
 
-      setResult(data as PrescriptionResult);
-      toast.success("Prescription analyzed successfully!");
+      const parsedData = data as PrescriptionResult;
+      setResult(parsedData);
+      toast.success("Prescription analyzed! Saving automatically...");
+
+      // AUTO-SAVE LOGIC
+      setSaving(true);
+      try {
+        let saveDate = new Date().toISOString().split("T")[0];
+        if (parsedData.date) {
+            const parsed = Date.parse(parsedData.date);
+            if (!isNaN(parsed)) {
+                saveDate = new Date(parsed).toISOString().split("T")[0];
+            }
+        }
+
+        const image_data = `data:${f.type || "image/jpeg"};base64,${imageBase64}`;
+        
+        const { data: rxData, error: rxError } = await (supabase as any)
+          .from("prescriptions")
+          .insert({
+            doctor_name: parsedData.doctorName || "Unknown Doctor",
+            hospital_name: parsedData.hospitalName || "Unknown Hospital",
+            date: saveDate,
+            summary: JSON.stringify({
+              text: parsedData.summary || "",
+              status: "pending",
+              confidence: parsedData.confidence || 0.65,
+              patient_health_id: user?.user_metadata?.health_id || null,
+              patient_name: user?.user_metadata?.username || "Unknown",
+              image_data: image_data
+            }),
+          })
+          .select("id")
+          .single();
+
+        if (rxError) throw rxError;
+
+        if (parsedData.medicines && parsedData.medicines.length > 0) {
+          const medsToInsert = parsedData.medicines.map((med) => ({
+            prescription_id: rxData.id,
+            medicine_name: med.name || "Unknown Medicine",
+            dosage: med.dosage || "As directed",
+            timing: med.timing || "OD",
+            food_instruction: med.food || "After Food",
+            duration: med.duration || "N/A",
+          }));
+
+          const { error: medError } = await supabase
+            .from("medicines")
+            .insert(medsToInsert);
+
+          if (medError) throw medError;
+        }
+
+        setSaved(true);
+        toast.success("Prescription auto-saved successfully!");
+      } catch (saveErr) {
+        console.error("Auto-save error:", saveErr);
+        toast.error("Analysis completed, but failed to auto-save.");
+      } finally {
+        setSaving(false);
+      }
+
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to process prescription";
       // Detect billing / rate-limit errors
@@ -367,65 +428,17 @@ export default function UploadPrescription() {
                   </div>
                 </div>
 
-                <Button
-                  className="w-full gradient-primary text-primary-foreground"
-                  disabled={saving || saved}
-                  onClick={async () => {
-                  if (!result) return;
-                  setSaving(true);
-                  try {
-                    const base64Str = file ? await fileToBase64(file) : null;
-                    const image_data = base64Str ? `data:${file?.type || "image/jpeg"};base64,${base64Str}` : null;
-
-                    // Insert prescription
-                    const { data: rxData, error: rxError } = await (supabase as any)
-                      .from("prescriptions")
-                      .insert({
-                        doctor_name: result.doctorName,
-                        hospital_name: result.hospitalName,
-                        date: result.date,
-                        summary: JSON.stringify({
-                          text: result.summary || "",
-                          status: "pending",
-                          confidence: result.confidence || 0.65,
-                          patient_health_id: user?.user_metadata?.health_id || null,
-                          patient_name: user?.user_metadata?.username || "Unknown",
-                          image_data: image_data
-                        }),
-                        })
-                        .select("id")
-                        .single();
-
-                      if (rxError) throw rxError;
-
-                      // Insert medicines
-                      const medsToInsert = result.medicines.map((med) => ({
-                        prescription_id: rxData.id,
-                        medicine_name: med.name,
-                        dosage: med.dosage,
-                        timing: med.timing,
-                        food_instruction: med.food,
-                        duration: med.duration || "N/A",
-                      }));
-
-                      const { error: medError } = await supabase
-                        .from("medicines")
-                        .insert(medsToInsert);
-
-                      if (medError) throw medError;
-
-                      setSaved(true);
-                      toast.success("Prescription saved successfully!");
-                    } catch (err) {
-                      const msg = err instanceof Error ? err.message : "Failed to save";
-                      toast.error(msg);
-                    } finally {
-                      setSaving(false);
-                    }
-                  }}
-                >
-                  {saved ? t("upload.saved") : saving ? t("upload.saving") : t("upload.save")}
-                </Button>
+                {saving ? (
+                  <div className="w-full p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-center gap-2">
+                    <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                    <span className="text-sm font-semibold text-primary">{t("upload.saving")}...</span>
+                  </div>
+                ) : saved ? (
+                  <div className="w-full p-4 rounded-xl border border-success/20 bg-success/5 flex items-center justify-center gap-2">
+                    <CheckCircle2 className="h-5 w-5 text-success" />
+                    <span className="text-sm font-semibold text-success">{t("upload.saved")} Automatically</span>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           </motion.div>
