@@ -19,8 +19,30 @@ interface Reminder {
   status: ReminderStatus;
 }
 
-function buildReminders(medicines: { id: string; medicine_name: string; dosage: string; timing: string; food_instruction: string }[]): Reminder[] {
+function parseDurationToDays(duration?: string): number | null {
+  if (!duration || duration === "N/A" || duration.trim() === "") return null;
+  const lower = duration.toLowerCase();
+  const numMatch = lower.match(/\d+/);
+  if (!numMatch) return null;
+  
+  const num = parseInt(numMatch[0], 10);
+  if (lower.includes("week")) return num * 7;
+  if (lower.includes("month")) return num * 30;
+  return num; // assume days
+}
+
+function buildReminders(medicines: { id: string; medicine_name: string; dosage: string; timing: string; food_instruction: string; duration?: string }[], rxDateString?: string): Reminder[] {
   const reminders: Reminder[] = [];
+  
+  let diffDays = 0;
+  if (rxDateString) {
+    const rxDate = new Date(rxDateString);
+    rxDate.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    diffDays = Math.floor((today.getTime() - rxDate.getTime()) / (1000 * 60 * 60 * 24));
+  }
+
   const timingMap: Record<string, string> = {
     Morning: "8:30 AM",
     Afternoon: "2:00 PM",
@@ -28,6 +50,11 @@ function buildReminders(medicines: { id: string; medicine_name: string; dosage: 
   };
 
   for (const med of medicines) {
+    const durationDays = parseDurationToDays(med.duration);
+    if (durationDays !== null && diffDays > durationDays) {
+      continue; // Skip reminder if duration has ended
+    }
+
     const timingStr = med.timing.toLowerCase();
     const slots: { key: string; time: string }[] = [];
 
@@ -90,7 +117,7 @@ export default function Reminders() {
 
   const initialReminders = useMemo(() => {
     if (!latestPrescription?.medicines?.length) return [];
-    return buildReminders(latestPrescription.medicines);
+    return buildReminders(latestPrescription.medicines, latestPrescription.date);
   }, [latestPrescription]);
 
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
